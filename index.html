@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#064e3b" />
   <title>منصة أبو عصام للتحليل</title>
+  <!-- أيقونة مدمجة باللون الأخضر الزمردي والذهبي ومكتوب عليها أبو عصام -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23064e3b'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='%23d4af37' stroke-width='4'/%3E%3Crect x='22' y='44' width='10' height='18' rx='2' fill='%23d4af37' opacity='0.9'/%3E%3Crect x='37' y='32' width='10' height='30' rx='2' fill='%2310b981'/%3E%3Crect x='52' y='22' width='10' height='40' rx='2' fill='%23d4af37'/%3E%3Crect x='67' y='36' width='10' height='26' rx='2' fill='%2310b981'/%3E%3Ctext x='50' y='83' font-family='Tahoma, Arial' font-size='18' font-weight='bold' fill='%23fef9e7' text-anchor='middle'%3Eأبو عصام%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23064e3b'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='%23d4af37' stroke-width='4'/%3E%3Crect x='22' y='44' width='10' height='18' rx='2' fill='%23d4af37' opacity='0.9'/%3E%3Crect x='37' y='32' width='10' height='30' rx='2' fill='%2310b981'/%3E%3Crect x='52' y='22' width='10' height='40' rx='2' fill='%23d4af37'/%3E%3Crect x='67' y='36' width='10' height='26' rx='2' fill='%2310b981'/%3E%3Ctext x='50' y='83' font-family='Tahoma, Arial' font-size='18' font-weight='bold' fill='%23fef9e7' text-anchor='middle'%3Eأبو عصام%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
-      --primary: #0f3d5e;
-      --primary-light: #1c5d8a;
-      --accent: #10b981;
-      --bg: #f1f5f9;
+      --emerald-dark: #064e3b;
+      --emerald: #065f46;
+      --emerald-light: #047857;
+      --gold: #d4af37;
+      --gold-dark: #b48a1e;
+      --gold-soft: #fef9e7;
+      --bg: #f8faf9;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
@@ -18,54 +25,77 @@
     * { box-sizing: border-box; font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
     header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      background: linear-gradient(135deg, var(--emerald-dark), var(--emerald-light));
+      color: #fff; padding: 18px 20px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 3px 12px rgba(6, 78, 59, 0.18);
     }
     .header-inner { max-width: 1100px; margin: auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
-    .brand h1 { margin: 0; font-size: 20px; }
-    .brand p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .brand h1 { margin: 0; font-size: 21px; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand h1::before { content: "◆"; color: var(--gold); font-size: 16px; }
+    .brand p { margin: 4px 0 0; font-size: 13px; color: #e2e8f0; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
     button {
-      border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 700;
       cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
     }
     button:active { transform: scale(0.97); }
-    .btn-green { background: #10b981; color: #fff; }
-    .btn-dark { background: #0f172a; color: #fff; }
-    .btn-blue { background: #2563eb; color: #fff; }
-    .btn-light { background: #fff; color: var(--primary); border: 1px solid var(--border); }
-    .btn-red { background: #ef4444; color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #e6c65c, var(--gold-dark)); color: #064e3b; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .btn-emerald { background: var(--emerald); color: #fff; border: 1px solid var(--gold); }
+    .btn-dark { background: #042f2e; color: var(--gold); border: 1px solid rgba(212,175,55,0.4); }
+    .btn-light { background: #fff; color: var(--emerald-dark); border: 1px solid #cbd5e1; }
+    .btn-red { background: #dc2626; color: #fff; }
 
     .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; display: grid; gap: 16px; }
-    .card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
-    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+    .card {
+      background: var(--card); border-radius: 14px; padding: 18px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--emerald);
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px; font-size: 16px; color: var(--emerald-dark);
+      display: flex; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid #f1f5f9;
+    }
+    .card h2::before {
+      content: ""; width: 6px; height: 18px; border-radius: 4px;
+      background: linear-gradient(to bottom, var(--gold), var(--emerald));
+      display: inline-block;
+    }
 
     .grid-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 12px; color: var(--emerald-dark); margin-bottom: 4px; font-weight: 700; }
     input, textarea, select {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 14px; color: var(--text); background: #fff;
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; color: var(--text); background: #fff; outline: none;
     }
+    input:focus, textarea:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
     textarea { min-height: 110px; resize: vertical; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
-    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-box .val { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-box {
+      background: linear-gradient(180deg, #ffffff, #f8faf9);
+      border: 1px solid #d1fae5; border-bottom: 3px solid var(--gold);
+      border-radius: 10px; padding: 12px; text-align: center;
+    }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .stat-box .val { font-size: 21px; font-weight: 800; color: var(--emerald-dark); }
 
     .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .chart-wrap { text-align: center; padding: 10px; }
     .chart-wrap svg { max-width: 100%; height: auto; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
-    th { background: #f8fafc; color: var(--primary); }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; }
-    .b-exc { background: #10b981; }
-    .b-vg { background: #3b82f6; }
-    .b-g { background: #6366f1; }
-    .b-acc { background: #f59e0b; }
-    .b-w { background: #ef4444; }
+    th, td { border: 1px solid var(--border); padding: 9px 8px; text-align: center; }
+    th { background: var(--emerald-dark); color: #fff; border-bottom: 2px solid var(--gold); }
+    tr:nth-child(even) td { background: #f8faf9; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; }
+    .b-exc { background: #047857; }
+    .b-vg { background: #b48a1e; }
+    .b-g { background: #0d9488; }
+    .b-acc { background: #d97706; }
+    .b-w { background: #dc2626; }
     .b-abs { background: #94a3b8; }
 
     @media print {
@@ -84,7 +114,7 @@
       <p>تحليل نتائج الطلاب وتصدير التقارير والرسوم البيانية</p>
     </div>
     <div class="actions">
-      <button class="btn-green" onclick="exportFullReportPNG()">تحميل التقرير صورة PNG</button>
+      <button class="btn-gold" onclick="exportFullReportPNG()">تحميل التقرير صورة PNG</button>
       <button class="btn-dark" onclick="window.print()">طباعة التقرير PDF</button>
       <button class="btn-light" onclick="exportBackupJSON()">نسخة احتياطية</button>
       <button class="btn-light" onclick="document.getElementById('restoreInput').click()">استعادة</button>
@@ -113,7 +143,7 @@
     <label>الصق الأسماء والدرجات (كل طالب في سطر: الاسم ثم مسافة أو فاصلة ثم الدرجة، أو اكتب "غ" للغائب)</label>
     <textarea id="rawInput" placeholder="أحمد محمد 38&#10;خالد علي 32&#10;سعد حسن 25&#10;فهد سالم 18&#10;عمر يوسف غ"></textarea>
     <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
-      <button class="btn-blue" onclick="parseAndAnalyze()">تحليل الدرجات الآن</button>
+      <button class="btn-emerald" onclick="parseAndAnalyze()">تحليل الدرجات الآن</button>
       <button class="btn-light" onclick="loadDemoStudents()">تجربة ببيانات سريعة (١٠ طلاب)</button>
       <button class="btn-red" onclick="clearAllStudents()">مسح الكل</button>
     </div>
@@ -149,13 +179,13 @@
 
   <div class="card" style="display:grid; grid-template-columns:1fr 1fr; text-align:center; gap:20px;">
     <div>
-      <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">معلم المادة</div>
-      <div id="sigTeacher"></div>
+      <div style="font-weight:700; color:var(--emerald-dark); margin-bottom:6px;">معلم المادة</div>
+      <div id="sigTeacher" style="font-weight:600;"></div>
       <div style="margin-top:18px; color:var(--muted);">التوقيع: ..........................</div>
     </div>
     <div>
-      <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">مدير المدرسة</div>
-      <div id="sigPrincipal"></div>
+      <div style="font-weight:700; color:var(--emerald-dark); margin-bottom:6px;">مدير المدرسة</div>
+      <div id="sigPrincipal" style="font-weight:600;"></div>
       <div style="margin-top:18px; color:var(--muted);">التوقيع: ..........................</div>
     </div>
   </div>
@@ -166,11 +196,11 @@ const STORAGE_KEY = "abu_issam_analytics_v9";
 let students = [];
 
 const CATEGORIES = [
-  { key: "ممتاز", color: "#10b981", badge: "b-exc" },
-  { key: "جيد جداً", color: "#3b82f6", badge: "b-vg" },
-  { key: "جيد", color: "#6366f1", badge: "b-g" },
-  { key: "مقبول", color: "#f59e0b", badge: "b-acc" },
-  { key: "ضعيف", color: "#ef4444", badge: "b-w" },
+  { key: "ممتاز", color: "#047857", badge: "b-exc" },
+  { key: "جيد جداً", color: "#c59b27", badge: "b-vg" },
+  { key: "جيد", color: "#0d9488", badge: "b-g" },
+  { key: "مقبول", color: "#d97706", badge: "b-acc" },
+  { key: "ضعيف", color: "#dc2626", badge: "b-w" },
   { key: "غائب", color: "#94a3b8", badge: "b-abs" }
 ];
 
@@ -259,7 +289,7 @@ function renderBarChartSVG(counts, total) {
     const y = h - 38 - bh;
     const pct = total ? Math.round((val / total) * 100) : 0;
     bars += `<rect x="${x}" y="${y}" width="${bw - 16}" height="${bh}" rx="6" fill="${c.color}"/>`;
-    bars += `<text x="${x + (bw - 16)/2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">${val}</text>`;
+    bars += `<text x="${x + (bw - 16)/2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="bold" fill="#064e3b">${val}</text>`;
     bars += `<text x="${x + (bw - 16)/2}" y="${h - 20}" text-anchor="middle" font-size="11" fill="#334155">${c.key}</text>`;
     bars += `<text x="${x + (bw - 16)/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#64748b">${pct}%</text>`;
   });
@@ -284,7 +314,7 @@ function renderDonutChartSVG(counts, total) {
   return `<svg viewBox="0 0 380 210" width="380" height="210" xmlns="http://www.w3.org/2000/svg">
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="22"/>
     ${segs}
-    <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f3d5e">${total} طالب</text>
+    <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="16" font-weight="bold" fill="#064e3b">${total} طالب</text>
     ${legend}
   </svg>`;
 }
@@ -391,12 +421,16 @@ function exportFullReportPNG() {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#0f3d5e";
+  ctx.fillStyle = "#064e3b";
   ctx.fillRect(0, 0, W, 110);
+  ctx.fillStyle = "#d4af37";
+  ctx.fillRect(0, 110, W, 6);
+
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 28px Tahoma, Arial";
   ctx.textAlign = "right";
   ctx.fillText("منصة أبو عصام للتحليل — تقرير تحليل النتائج", W - 40, 48);
+  ctx.fillStyle = "#fef9e7";
   ctx.font = "16px Tahoma, Arial";
   ctx.fillText(`${document.getElementById("metaEdu").value} | ${document.getElementById("metaSchool").value}`, W - 40, 82);
   ctx.textAlign = "left";
@@ -414,20 +448,21 @@ function exportFullReportPNG() {
   const bw = (W - 80 - 50) / 6;
   boxes.forEach((b, i) => {
     const x = W - 40 - (i + 1) * bw - i * 10;
-    ctx.fillStyle = "#f8fafc";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.fillRect(x, 135, bw, 80);
-    ctx.strokeRect(x, 135, bw, 80);
+    ctx.fillStyle = "#f8faf9";
+    ctx.strokeStyle = "#a7f3d0";
+    ctx.fillRect(x, 140, bw, 80);
+    ctx.strokeRect(x, 140, bw, 80);
+    ctx.fillStyle = "#d4af37";
+    ctx.fillRect(x, 217, bw, 4);
     ctx.fillStyle = "#64748b";
     ctx.font = "14px Tahoma, Arial";
     ctx.textAlign = "center";
-    ctx.fillText(b[0], x + bw/2, 165);
-    ctx.fillStyle = "#0f3d5e";
+    ctx.fillText(b[0], x + bw/2, 168);
+    ctx.fillStyle = "#064e3b";
     ctx.font = "bold 22px Tahoma, Arial";
-    ctx.fillText(String(b[1]), x + bw/2, 198);
+    ctx.fillText(String(b[1]), x + bw/2, 202);
   });
 
-  // Bars
   const barX0 = 620, barW = 540, barY0 = 520, maxH = 220;
   const maxC = Math.max(1, ...Object.values(st.counts));
   const step = barW / CATEGORIES.length;
@@ -437,14 +472,13 @@ function exportFullReportPNG() {
     const x = barX0 + i * step + 12;
     ctx.fillStyle = c.color;
     ctx.fillRect(x, barY0 - bh, step - 24, bh);
-    ctx.fillStyle = "#1e293b";
+    ctx.fillStyle = "#064e3b";
     ctx.font = "bold 16px Tahoma, Arial";
     ctx.fillText(String(val), x + (step - 24)/2, barY0 - bh - 8);
     ctx.font = "13px Tahoma, Arial";
     ctx.fillText(c.key, x + (step - 24)/2, barY0 + 22);
   });
 
-  // Donut
   const cx = 220, cy = 410, r = 100;
   let start = -Math.PI / 2;
   CATEGORIES.forEach((c, i) => {
@@ -466,17 +500,16 @@ function exportFullReportPNG() {
     const pct = st.total ? Math.round((val / st.total) * 100) : 0;
     ctx.fillText(`${c.key}: ${val} (${pct}%)`, 386, 334 + i * 32);
   });
-  ctx.fillStyle = "#0f3d5e";
+  ctx.fillStyle = "#064e3b";
   ctx.textAlign = "center";
   ctx.font = "bold 20px Tahoma, Arial";
   ctx.fillText(`${st.total} طالب`, cx, cy + 8);
 
-  // Signatures
   ctx.strokeStyle = "#cbd5e1";
-  ctx.fillStyle = "#f8fafc";
+  ctx.fillStyle = "#f8faf9";
   ctx.fillRect(40, 610, W - 80, 110);
   ctx.strokeRect(40, 610, W - 80, 110);
-  ctx.fillStyle = "#0f3d5e";
+  ctx.fillStyle = "#064e3b";
   ctx.font = "bold 17px Tahoma, Arial";
   ctx.fillText("معلم المادة", W - 260, 645);
   ctx.fillText("مدير المدرسة", 260, 645);
