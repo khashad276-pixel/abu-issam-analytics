@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
+  <link rel="manifest" href="manifest.json" />
   <title>منصة أبو عصام للتحليل</title>
   <!-- أيقونة مدمجة باللون الأخضر الزمردي والذهبي ومكتوب عليها أبو عصام -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23064e3b'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='%23d4af37' stroke-width='4'/%3E%3Crect x='22' y='44' width='10' height='18' rx='2' fill='%23d4af37' opacity='0.9'/%3E%3Crect x='37' y='32' width='10' height='30' rx='2' fill='%2310b981'/%3E%3Crect x='52' y='22' width='10' height='40' rx='2' fill='%23d4af37'/%3E%3Crect x='67' y='36' width='10' height='26' rx='2' fill='%2310b981'/%3E%3Ctext x='50' y='83' font-family='Tahoma, Arial' font-size='18' font-weight='bold' fill='%23fef9e7' text-anchor='middle'%3Eأبو عصام%3C/text%3E%3C/svg%3E" />
@@ -527,6 +528,10 @@ function exportFullReportPNG() {
 }
 
 loadAll();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
 </script>
 </body>
 </html>
