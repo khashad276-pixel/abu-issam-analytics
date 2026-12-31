@@ -1,1 +1,499 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة أبو عصام للتحليل</title>
+  <style>
+    :root {
+      --primary: #0f3d5e;
+      --primary-light: #1c5d8a;
+      --accent: #10b981;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .header-inner { max-width: 1100px; margin: auto; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .brand p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-light { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-red { background: #ef4444; color: #fff; }
 
+    .container { max-width: 1100px; margin: 18px auto; padding: 0 14px; display: grid; gap: 16px; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+
+    .grid-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, textarea, select {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; color: var(--text); background: #fff;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .stat-box .val { font-size: 20px; font-weight: 800; color: var(--primary); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-wrap { text-align: center; padding: 10px; }
+    .chart-wrap svg { max-width: 100%; height: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+    th { background: #f8fafc; color: var(--primary); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; color: #fff; font-size: 11px; font-weight: 700; }
+    .b-exc { background: #10b981; }
+    .b-vg { background: #3b82f6; }
+    .b-g { background: #6366f1; }
+    .b-acc { background: #f59e0b; }
+    .b-w { background: #ef4444; }
+    .b-abs { background: #94a3b8; }
+
+    @media print {
+      header .actions, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>منصة أبو عصام للتحليل</h1>
+      <p>تحليل نتائج الطلاب وتصدير التقارير والرسوم البيانية</p>
+    </div>
+    <div class="actions">
+      <button class="btn-green" onclick="exportFullReportPNG()">تحميل التقرير صورة PNG</button>
+      <button class="btn-dark" onclick="window.print()">طباعة التقرير PDF</button>
+      <button class="btn-light" onclick="exportBackupJSON()">نسخة احتياطية</button>
+      <button class="btn-light" onclick="document.getElementById('restoreInput').click()">استعادة</button>
+      <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="importBackupJSON(event)" />
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="card no-print">
+    <h2>بيانات التقرير والمدرسة</h2>
+    <div class="grid-meta">
+      <div><label>إدارة التعليم</label><input id="metaEdu" value="إدارة تعليم منطقة جازان" oninput="saveAll()"></div>
+      <div><label>اسم المدرسة</label><input id="metaSchool" placeholder="اكتب اسم المدرسة" oninput="saveAll()"></div>
+      <div><label>المادة</label><input id="metaSubject" value="الرياضيات" oninput="saveAll()"></div>
+      <div><label>الصف</label><input id="metaGrade" value="السادس الابتدائي" oninput="saveAll()"></div>
+      <div><label>الفصل الدراسي</label><input id="metaTerm" value="الفصل الدراسي الثاني" oninput="saveAll()"></div>
+      <div><label>الدرجة العظمى</label><input id="maxScore" type="number" value="40" min="1" oninput="analyzeAndRender()"></div>
+      <div><label>معلم المادة</label><input id="metaTeacher" value="أحمد علي موسى مكتلي (أبو عصام)" oninput="saveAll()"></div>
+      <div><label>مدير المدرسة</label><input id="metaPrincipal" value="سعيد سلمان غزواني" oninput="saveAll()"></div>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <h2>إدخال درجات الطلاب</h2>
+    <label>الصق الأسماء والدرجات (كل طالب في سطر: الاسم ثم مسافة أو فاصلة ثم الدرجة، أو اكتب "غ" للغائب)</label>
+    <textarea id="rawInput" placeholder="أحمد محمد 38&#10;خالد علي 32&#10;سعد حسن 25&#10;فهد سالم 18&#10;عمر يوسف غ"></textarea>
+    <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+      <button class="btn-blue" onclick="parseAndAnalyze()">تحليل الدرجات الآن</button>
+      <button class="btn-light" onclick="loadDemoStudents()">تجربة ببيانات سريعة (١٠ طلاب)</button>
+      <button class="btn-red" onclick="clearAllStudents()">مسح الكل</button>
+    </div>
+  </div>
+
+  <div class="card" id="reportArea">
+    <h2 id="reportTitle">ملخص نتائج التحليل</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card chart-wrap">
+      <h2>توزيع الطلاب حسب التقدير (أعمدة)</h2>
+      <div id="barChartBox"></div>
+    </div>
+    <div class="card chart-wrap">
+      <h2>النسب المئوية للتقديرات (دائري)</h2>
+      <div id="donutChartBox"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>سجل الطلاب والتقديرات</h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>#</th><th>اسم الطالب</th><th>الدرجة</th><th>النسبة</th><th>التقدير</th></tr>
+        </thead>
+        <tbody id="studentsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="display:grid; grid-template-columns:1fr 1fr; text-align:center; gap:20px;">
+    <div>
+      <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">معلم المادة</div>
+      <div id="sigTeacher"></div>
+      <div style="margin-top:18px; color:var(--muted);">التوقيع: ..........................</div>
+    </div>
+    <div>
+      <div style="font-weight:700; color:var(--primary); margin-bottom:6px;">مدير المدرسة</div>
+      <div id="sigPrincipal"></div>
+      <div style="margin-top:18px; color:var(--muted);">التوقيع: ..........................</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "abu_issam_analytics_v9";
+let students = [];
+
+const CATEGORIES = [
+  { key: "ممتاز", color: "#10b981", badge: "b-exc" },
+  { key: "جيد جداً", color: "#3b82f6", badge: "b-vg" },
+  { key: "جيد", color: "#6366f1", badge: "b-g" },
+  { key: "مقبول", color: "#f59e0b", badge: "b-acc" },
+  { key: "ضعيف", color: "#ef4444", badge: "b-w" },
+  { key: "غائب", color: "#94a3b8", badge: "b-abs" }
+];
+
+function getCategory(pct, isAbs) {
+  if (isAbs) return "غائب";
+  if (pct >= 90) return "ممتاز";
+  if (pct >= 80) return "جيد جداً";
+  if (pct >= 70) return "جيد";
+  if (pct >= 60) return "مقبول";
+  return "ضعيف";
+}
+
+function parseAndAnalyze() {
+  const lines = document.getElementById("rawInput").value.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  for (const line of lines) {
+    const parts = line.split(/[,،\t]+/).map(p => p.trim()).filter(Boolean);
+    let name = "", scoreStr = "";
+    if (parts.length >= 2) {
+      name = parts[0];
+      scoreStr = parts[parts.length - 1];
+    } else {
+      const m = line.match(/^(.*?)[\s]+(\d+(?:\.\d+)?|غ|غائب)$/);
+      if (m) { name = m[1].trim(); scoreStr = m[2]; }
+      else continue;
+    }
+    const isAbs = (scoreStr === "غ" || scoreStr === "غائب");
+    const score = isAbs ? null : parseFloat(scoreStr);
+    if (!isAbs && isNaN(score)) continue;
+    parsed.push({ name, score, isAbs });
+  }
+  students = parsed;
+  saveAll();
+  analyzeAndRender();
+}
+
+function loadDemoStudents() {
+  document.getElementById("rawInput").value = [
+    "أحمد علي 39", "محمد خالد 36", "سعود فهد 34", "عمر حسن 31",
+    "ياسر سالم 29", "نواف ناصر 27", "فيصل ماجد 25", "تركي عادل 22",
+    "بدر راشد 18", "زياد وليد غ"
+  ].join("\n");
+  parseAndAnalyze();
+}
+
+function clearAllStudents() {
+  if (!confirm("هل تريد مسح جميع بيانات الطلاب؟")) return;
+  students = [];
+  document.getElementById("rawInput").value = "";
+  saveAll();
+  analyzeAndRender();
+}
+
+function computeStats() {
+  const maxScore = parseFloat(document.getElementById("maxScore").value) || 40;
+  const counts = {};
+  CATEGORIES.forEach(c => counts[c.key] = 0);
+  const scored = [];
+  students.forEach(s => {
+    const pct = s.isAbs ? 0 : Math.min(100, Math.round((s.score / maxScore) * 100));
+    const cat = getCategory(pct, s.isAbs);
+    s.pct = pct;
+    s.cat = cat;
+    counts[cat]++;
+    if (!s.isAbs) scored.push(s.score);
+  });
+  const total = students.length;
+  const tested = scored.length;
+  const absent = counts["غائب"];
+  const avg = tested ? Math.round((scored.reduce((a, b) => a + b, 0) / (tested * maxScore)) * 100) : 0;
+  const high = tested ? Math.max(...scored) : 0;
+  const low = tested ? Math.min(...scored) : 0;
+  const mastery = tested ? Math.round(((counts["ممتاز"] + counts["جيد جداً"]) / tested) * 100) : 0;
+  return { maxScore, total, tested, absent, avg, high, low, mastery, counts };
+}
+
+function renderBarChartSVG(counts, total) {
+  const w = 420, h = 230, pad = 34;
+  const maxC = Math.max(1, ...Object.values(counts));
+  const bw = (w - pad * 2) / CATEGORIES.length;
+  let bars = "";
+  CATEGORIES.forEach((c, i) => {
+    const val = counts[c.key] || 0;
+    const bh = (val / maxC) * (h - 70);
+    const x = pad + i * bw + 8;
+    const y = h - 38 - bh;
+    const pct = total ? Math.round((val / total) * 100) : 0;
+    bars += `<rect x="${x}" y="${y}" width="${bw - 16}" height="${bh}" rx="6" fill="${c.color}"/>`;
+    bars += `<text x="${x + (bw - 16)/2}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e293b">${val}</text>`;
+    bars += `<text x="${x + (bw - 16)/2}" y="${h - 20}" text-anchor="middle" font-size="11" fill="#334155">${c.key}</text>`;
+    bars += `<text x="${x + (bw - 16)/2}" y="${h - 6}" text-anchor="middle" font-size="10" fill="#64748b">${pct}%</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${bars}</svg>`;
+}
+
+function renderDonutChartSVG(counts, total) {
+  const r = 68, cx = 95, cy = 105, circ = 2 * Math.PI * r;
+  let offset = 0, segs = "", legend = "";
+  CATEGORIES.forEach((c, i) => {
+    const val = counts[c.key] || 0;
+    const pct = total ? (val / total) : 0;
+    const dash = pct * circ;
+    if (dash > 0) {
+      segs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="22" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset += dash;
+    }
+    const ly = 36 + i * 26;
+    legend += `<rect x="210" y="${ly - 10}" width="12" height="12" rx="3" fill="${c.color}"/>`;
+    legend += `<text x="230" y="${ly}" font-size="12" fill="#1e293b">${c.key}: ${val} (${Math.round(pct * 100)}%)</text>`;
+  });
+  return `<svg viewBox="0 0 380 210" width="380" height="210" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="22"/>
+    ${segs}
+    <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f3d5e">${total} طالب</text>
+    ${legend}
+  </svg>`;
+}
+
+function analyzeAndRender() {
+  const st = computeStats();
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-box"><div class="lbl">إجمالي الطلاب</div><div class="val">${st.total}</div></div>
+    <div class="stat-box"><div class="lbl">المختبرون</div><div class="val">${st.tested}</div></div>
+    <div class="stat-box"><div class="lbl">الغائبون</div><div class="val">${st.absent}</div></div>
+    <div class="stat-box"><div class="lbl">المتوسط العام</div><div class="val">${st.avg}%</div></div>
+    <div class="stat-box"><div class="lbl">أعلى / أقل درجة</div><div class="val">${st.high} / ${st.low}</div></div>
+    <div class="stat-box"><div class="lbl">نسبة الإتقان</div><div class="val">${st.mastery}%</div></div>
+  `;
+  document.getElementById("barChartBox").innerHTML = renderBarChartSVG(st.counts, st.total);
+  document.getElementById("donutChartBox").innerHTML = renderDonutChartSVG(st.counts, st.total);
+
+  const tbody = document.getElementById("studentsTbody");
+  tbody.innerHTML = students.map((s, i) => {
+    const catObj = CATEGORIES.find(c => c.key === s.cat);
+    return `<tr>
+      <td>${i + 1}</td>
+      <td>${s.name}</td>
+      <td>${s.isAbs ? "غائب" : s.score + " / " + st.maxScore}</td>
+      <td>${s.isAbs ? "-" : s.pct + "%"}</td>
+      <td><span class="badge ${catObj.badge}">${s.cat}</span></td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("sigTeacher").textContent = document.getElementById("metaTeacher").value;
+  document.getElementById("sigPrincipal").textContent = document.getElementById("metaPrincipal").value;
+}
+
+function saveAll() {
+  const data = {
+    meta: {
+      edu: document.getElementById("metaEdu").value,
+      school: document.getElementById("metaSchool").value,
+      subject: document.getElementById("metaSubject").value,
+      grade: document.getElementById("metaGrade").value,
+      term: document.getElementById("metaTerm").value,
+      maxScore: document.getElementById("maxScore").value,
+      teacher: document.getElementById("metaTeacher").value,
+      principal: document.getElementById("metaPrincipal").value
+    },
+    raw: document.getElementById("rawInput").value,
+    students
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadAll() {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!d) return;
+    if (d.meta) {
+      document.getElementById("metaEdu").value = d.meta.edu || "";
+      document.getElementById("metaSchool").value = d.meta.school || "";
+      document.getElementById("metaSubject").value = d.meta.subject || "";
+      document.getElementById("metaGrade").value = d.meta.grade || "";
+      document.getElementById("metaTerm").value = d.meta.term || "";
+      document.getElementById("maxScore").value = d.meta.maxScore || 40;
+      document.getElementById("metaTeacher").value = d.meta.teacher || "";
+      document.getElementById("metaPrincipal").value = d.meta.principal || "";
+    }
+    if (d.raw) document.getElementById("rawInput").value = d.raw;
+    if (Array.isArray(d.students)) students = d.students;
+  } catch (e) {}
+  analyzeAndRender();
+}
+
+function exportBackupJSON() {
+  saveAll();
+  const blob = new Blob([localStorage.getItem(STORAGE_KEY) || "{}"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "abu-issam-backup.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, reader.result);
+      loadAll();
+      alert("تمت استعادة النسخة الاحتياطية بنجاح!");
+    } catch (err) { alert("ملف غير صالح."); }
+  };
+  reader.readAsText(file);
+}
+
+function exportFullReportPNG() {
+  const st = computeStats();
+  const W = 1200, H = 760;
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = "#0f3d5e";
+  ctx.fillRect(0, 0, W, 110);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 28px Tahoma, Arial";
+  ctx.textAlign = "right";
+  ctx.fillText("منصة أبو عصام للتحليل — تقرير تحليل النتائج", W - 40, 48);
+  ctx.font = "16px Tahoma, Arial";
+  ctx.fillText(`${document.getElementById("metaEdu").value} | ${document.getElementById("metaSchool").value}`, W - 40, 82);
+  ctx.textAlign = "left";
+  ctx.fillText(`المادة: ${document.getElementById("metaSubject").value}  |  الصف: ${document.getElementById("metaGrade").value}`, 40, 48);
+  ctx.fillText(`الفصل: ${document.getElementById("metaTerm").value}`, 40, 82);
+
+  const boxes = [
+    ["إجمالي الطلاب", st.total],
+    ["المختبرون", st.tested],
+    ["الغائبون", st.absent],
+    ["المتوسط العام", st.avg + "%"],
+    ["أعلى / أقل", st.high + " / " + st.low],
+    ["نسبة الإتقان", st.mastery + "%"]
+  ];
+  const bw = (W - 80 - 50) / 6;
+  boxes.forEach((b, i) => {
+    const x = W - 40 - (i + 1) * bw - i * 10;
+    ctx.fillStyle = "#f8fafc";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.fillRect(x, 135, bw, 80);
+    ctx.strokeRect(x, 135, bw, 80);
+    ctx.fillStyle = "#64748b";
+    ctx.font = "14px Tahoma, Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(b[0], x + bw/2, 165);
+    ctx.fillStyle = "#0f3d5e";
+    ctx.font = "bold 22px Tahoma, Arial";
+    ctx.fillText(String(b[1]), x + bw/2, 198);
+  });
+
+  // Bars
+  const barX0 = 620, barW = 540, barY0 = 520, maxH = 220;
+  const maxC = Math.max(1, ...Object.values(st.counts));
+  const step = barW / CATEGORIES.length;
+  CATEGORIES.forEach((c, i) => {
+    const val = st.counts[c.key] || 0;
+    const bh = (val / maxC) * maxH;
+    const x = barX0 + i * step + 12;
+    ctx.fillStyle = c.color;
+    ctx.fillRect(x, barY0 - bh, step - 24, bh);
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 16px Tahoma, Arial";
+    ctx.fillText(String(val), x + (step - 24)/2, barY0 - bh - 8);
+    ctx.font = "13px Tahoma, Arial";
+    ctx.fillText(c.key, x + (step - 24)/2, barY0 + 22);
+  });
+
+  // Donut
+  const cx = 220, cy = 410, r = 100;
+  let start = -Math.PI / 2;
+  CATEGORIES.forEach((c, i) => {
+    const val = st.counts[c.key] || 0;
+    const slice = st.total ? (val / st.total) * Math.PI * 2 : 0;
+    if (slice > 0) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, start, start + slice);
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 34;
+      ctx.stroke();
+      start += slice;
+    }
+    ctx.fillStyle = c.color;
+    ctx.fillRect(360, 320 + i * 32, 16, 16);
+    ctx.fillStyle = "#1e293b";
+    ctx.textAlign = "left";
+    ctx.font = "15px Tahoma, Arial";
+    const pct = st.total ? Math.round((val / st.total) * 100) : 0;
+    ctx.fillText(`${c.key}: ${val} (${pct}%)`, 386, 334 + i * 32);
+  });
+  ctx.fillStyle = "#0f3d5e";
+  ctx.textAlign = "center";
+  ctx.font = "bold 20px Tahoma, Arial";
+  ctx.fillText(`${st.total} طالب`, cx, cy + 8);
+
+  // Signatures
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(40, 610, W - 80, 110);
+  ctx.strokeRect(40, 610, W - 80, 110);
+  ctx.fillStyle = "#0f3d5e";
+  ctx.font = "bold 17px Tahoma, Arial";
+  ctx.fillText("معلم المادة", W - 260, 645);
+  ctx.fillText("مدير المدرسة", 260, 645);
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "16px Tahoma, Arial";
+  ctx.fillText(document.getElementById("metaTeacher").value, W - 260, 678);
+  ctx.fillText(document.getElementById("metaPrincipal").value, 260, 678);
+
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "abu-issam-report.png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+loadAll();
+</script>
+</body>
+</html>
