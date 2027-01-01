@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#064e3b" />
   <link rel="manifest" href="manifest.json" />
   <title>منصة أبو عصام للتحليل</title>
-  <!-- أيقونة مدمجة باللون الأخضر الزمردي والذهبي ومكتوب عليها أبو عصام -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23064e3b'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='%23d4af37' stroke-width='4'/%3E%3Crect x='22' y='44' width='10' height='18' rx='2' fill='%23d4af37' opacity='0.9'/%3E%3Crect x='37' y='32' width='10' height='30' rx='2' fill='%2310b981'/%3E%3Crect x='52' y='22' width='10' height='40' rx='2' fill='%23d4af37'/%3E%3Crect x='67' y='36' width='10' height='26' rx='2' fill='%2310b981'/%3E%3Ctext x='50' y='83' font-family='Tahoma, Arial' font-size='18' font-weight='bold' fill='%23fef9e7' text-anchor='middle'%3Eأبو عصام%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23064e3b'/%3E%3Crect x='5' y='5' width='90' height='90' rx='18' fill='none' stroke='%23d4af37' stroke-width='4'/%3E%3Crect x='22' y='44' width='10' height='18' rx='2' fill='%23d4af37' opacity='0.9'/%3E%3Crect x='37' y='32' width='10' height='30' rx='2' fill='%2310b981'/%3E%3Crect x='52' y='22' width='10' height='40' rx='2' fill='%23d4af37'/%3E%3Crect x='67' y='36' width='10' height='26' rx='2' fill='%2310b981'/%3E%3Ctext x='50' y='83' font-family='Tahoma, Arial' font-size='18' font-weight='bold' fill='%23fef9e7' text-anchor='middle'%3Eأبو عصام%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+  <link rel="apple-touch-icon" href="icon.jpg" />
 
-  <!-- مكتبات قراءة ملفات Excel و PDF والصور -->
+  <!-- مكتبات قراءة ملفات Excel و PDF و Word والصور -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
@@ -22,7 +22,6 @@
       --emerald-light: #047857;
       --gold: #d4af37;
       --gold-dark: #b48a1e;
-      --gold-soft: #fef9e7;
       --bg: #f8faf9;
       --card: #ffffff;
       --text: #1e293b;
@@ -80,7 +79,6 @@
     input:focus, textarea:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
     textarea { min-height: 120px; resize: vertical; }
 
-    /* منطقة السحب والإفلات */
     .drop-zone {
       border: 2px dashed var(--gold-dark);
       background: #f0fdf4;
@@ -91,20 +89,10 @@
       cursor: pointer;
       transition: 0.2s;
     }
-    .drop-zone.dragover {
-      background: #fef9e7;
-      border-color: var(--emerald-dark);
-      transform: scale(1.01);
-    }
+    .drop-zone.dragover { background: #fef9e7; border-color: var(--emerald-dark); transform: scale(1.01); }
     .drop-zone strong { color: var(--emerald-dark); font-size: 14px; display: block; margin-bottom: 4px; }
     .drop-zone span { color: var(--muted); font-size: 12px; }
-    .import-status {
-      margin-top: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--emerald-dark);
-      min-height: 18px;
-    }
+    .import-status { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--emerald-dark); min-height: 18px; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
     .stat-box {
@@ -174,11 +162,10 @@
   <div class="card no-print">
     <h2>إدخال أو استيراد درجات الطلاب</h2>
 
-    <!-- منطقة السحب والإفلات + زر استيراد ملف -->
     <div class="drop-zone" id="dropZone" onclick="document.getElementById('smartFileInput').click()">
       <strong>اسحب وأفلت ملف الدرجات هنا أو اضغط لاختيار ملف</strong>
-      <span>يدعم: Excel (.xlsx / .xls / .csv) • PDF • صور (.jpg / .png) — مع التفرقة التلقائية بين ترقيم الأسماء والدرجات</span>
-      <input type="file" id="smartFileInput" accept=".xlsx,.xls,.csv,.pdf,image/*" style="display:none" onchange="handleSmartFile(this.files[0])" />
+      <span>يدعم: Excel (.xlsx / .xls / .csv) • Word (.docx) • PDF • صور (.jpg / .png)</span>
+      <input type="file" id="smartFileInput" accept=".xlsx,.xls,.csv,.docx,.pdf,image/*" style="display:none" onchange="handleSmartFile(this.files[0])" />
       <div class="import-status" id="importStatus"></div>
     </div>
 
@@ -186,7 +173,7 @@
     <textarea id="rawInput" placeholder="1. أحمد محمد 38&#10;٢ - خالد علي 32&#10;3) سعد حسن 25&#10;فهد سالم 18&#10;عمر يوسف غ"></textarea>
     <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
       <button class="btn-emerald" onclick="parseAndAnalyze()">تحليل الدرجات الآن</button>
-      <button class="btn-gold" onclick="document.getElementById('smartFileInput').click()">استيراد ملف (Excel / PDF / صورة)</button>
+      <button class="btn-gold" onclick="document.getElementById('smartFileInput').click()">استيراد ملف (Excel / Word / PDF / صورة)</button>
       <button class="btn-light" onclick="loadDemoStudents()">تجربة ببيانات سريعة (١٠ طلاب)</button>
       <button class="btn-red" onclick="clearAllStudents()">مسح الكل</button>
     </div>
@@ -239,7 +226,7 @@ if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-const STORAGE_KEY = "abu_issam_analytics_v9";
+const STORAGE_KEY = "abu_issam_analytics_v10";
 let students = [];
 
 const CATEGORIES = [
@@ -251,7 +238,6 @@ const CATEGORIES = [
   { key: "غائب", color: "#94a3b8", badge: "b-abs" }
 ];
 
-// تحويل الأرقام الهندية والفارسية إلى إنجليزية للحساب
 function normalizeDigits(str) {
   if (!str) return "";
   return String(str)
@@ -260,24 +246,19 @@ function normalizeDigits(str) {
     .replace(/٫/g, ".");
 }
 
-// استخراج ذكي يفرّق بين ترقيم الاسم والدرجة الفعلية
 function smartParseLine(rawLine) {
   let line = normalizeDigits(rawLine).replace(/[\u200f\u200e]/g, "").trim();
   if (!line) return null;
 
-  // تجاهل العناوين المتكررة في ملفات إكسل و PDF
   if (/^(م|#|ت|الرقم|اسم الطالب|الطالب|الدرجة|الحالة|ملاحظات|المجموع|سجل درجات)/i.test(line) && !/\d/.test(line.replace(/40|100|30|20/, ""))) {
     return null;
   }
 
-  // إزالة ترقيم البداية مثل: "1. " أو "1- " أو "1) " أو "1 / " أو "1 " قبل الاسم العربي
   line = line.replace(/^\d{1,3}\s*[\.\-\)\/\:\|\t]+\s*/, "");
   line = line.replace(/^\d{1,3}\s+(?=[\u0600-\u06FF])/, "");
 
-  // فصل حسب الأعمدة (فاصلة أو تبويب أو شريط عمودي)
   if (/[,\t،\|]/.test(line)) {
     const parts = line.split(/[,\t،\|]+/).map(p => p.trim()).filter(Boolean);
-    // البحث عن عمود الاسم (أطول نص يحتوي على حروف عربية/إنجليزية)
     let nameIdx = -1, maxLetters = 0;
     parts.forEach((p, idx) => {
       const letters = (p.match(/[\u0600-\u06FFa-zA-Z]/g) || []).length;
@@ -285,7 +266,6 @@ function smartParseLine(rawLine) {
     });
     if (nameIdx !== -1 && maxLetters >= 2) {
       const name = parts[nameIdx].replace(/^\d{1,3}\s*[\.\-\)]\s*/, "").trim();
-      // البحث عن الدرجة بعد الاسم (أو قبله إن كان من اليسار لليمين)
       const rest = parts.filter((_, idx) => idx !== nameIdx);
       for (const item of rest) {
         if (/^(غ|غائب|غياب)$/.test(item)) return { name, score: null, isAbs: true };
@@ -297,17 +277,11 @@ function smartParseLine(rawLine) {
     }
   }
 
-  // فصل الأسطر النصية الحرة (الاسم في جهة والدرجة في النهاية)
   const mAbs = line.match(/^([\u0600-\u06FFa-zA-Z\s]{3,}?)\s+(غ|غائب|غياب)(?:\s|$)/);
-  if (mAbs) {
-    return { name: mAbs[1].trim(), score: null, isAbs: true };
-  }
+  if (mAbs) return { name: mAbs[1].trim(), score: null, isAbs: true };
 
-  // استخراج آخر رقم في السطر (الدرجة) بشرط وجود اسم عربي قبله
   const mScore = line.match(/^([\u0600-\u06FFa-zA-Z\s]{3,}?)\s+(\d+(?:\.\d+)?)(?:\s*(?:\/|من)\s*\d+)?(?:\s+(?:حاضر|ناجح|ممتاز|جيد|مقبول|ضعيف|جيد جداً))?\s*$/);
-  if (mScore) {
-    return { name: mScore[1].trim(), score: parseFloat(mScore[2]), isAbs: false };
-  }
+  if (mScore) return { name: mScore[1].trim(), score: parseFloat(mScore[2]), isAbs: false };
 
   return null;
 }
@@ -333,7 +307,6 @@ function parseAndAnalyze() {
   analyzeAndRender();
 }
 
-// معالجة السحب والإفلات
 const dropZone = document.getElementById("dropZone");
 ["dragenter", "dragover"].forEach(ev => {
   dropZone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add("dragover"); });
@@ -358,8 +331,11 @@ async function handleSmartFile(file) {
       const wb = XLSX.read(buf, { type: "array" });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
-      const lines = extractLinesFromTableRows(rows);
-      applyImportedLines(lines, file.name);
+      applyImportedLines(extractLinesFromTableRows(rows), file.name);
+    } else if (nameLower.endsWith(".docx")) {
+      const buf = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer: buf });
+      applyImportedLines((result.value || "").split(/\n+/), file.name);
     } else if (nameLower.endsWith(".pdf")) {
       const buf = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -374,8 +350,7 @@ async function handleSmartFile(file) {
           byY[y].push({ x: item.transform[4], str: item.str });
         });
         Object.keys(byY).sort((a, b) => b - a).forEach(y => {
-          const rowText = byY[y].sort((a, b) => b.x - a.x).map(i => i.str).join(" ");
-          fullText += rowText + "\n";
+          fullText += byY[y].sort((a, b) => b.x - a.x).map(i => i.str).join(" ") + "\n";
         });
       }
       applyImportedLines(fullText.split(/\n+/), file.name);
@@ -384,7 +359,7 @@ async function handleSmartFile(file) {
       const result = await Tesseract.recognize(file, "ara+eng");
       applyImportedLines((result.data.text || "").split(/\n+/), file.name);
     } else {
-      status.textContent = "صيغة الملف غير مدعومة. اختر Excel أو PDF أو صورة.";
+      status.textContent = "صيغة الملف غير مدعومة. اختر Excel أو Word أو PDF أو صورة.";
     }
   } catch (err) {
     console.error(err);
@@ -394,7 +369,6 @@ async function handleSmartFile(file) {
   }
 }
 
-// استخراج ذكي من صفوف جدول Excel مع تجاهل عمود الترقيم
 function extractLinesFromTableRows(rows) {
   let nameCol = -1, scoreCol = -1;
   for (let r = 0; r < Math.min(rows.length, 6); r++) {
@@ -404,12 +378,10 @@ function extractLinesFromTableRows(rows) {
       if (scoreCol === -1 && /(درجة|الدرجة|مجموع|المجموع|score)/i.test(cell)) scoreCol = idx;
     });
   }
-
   const lines = [];
   for (const rawRow of rows) {
     if (!Array.isArray(rawRow) || rawRow.every(c => String(c).trim() === "")) continue;
     const row = rawRow.map(c => normalizeDigits(String(c)).trim());
-
     if (nameCol !== -1 && scoreCol !== -1 && row[nameCol]) {
       const n = row[nameCol];
       const s = row[scoreCol];
@@ -626,7 +598,6 @@ function exportFullReportPNG() {
 
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-
   ctx.fillStyle = "#064e3b";
   ctx.fillRect(0, 0, W, 110);
   ctx.fillStyle = "#d4af37";
